@@ -279,17 +279,52 @@ input.invalid, select.invalid { border-color: #ef4444; }
   border: 3.5px solid var(--border);
   border-top-color: var(--navy);
   border-radius: 50%;
-  margin: 0 auto 20px;
+  margin: 0 auto 24px;
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-.loading-text {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--navy);
-  margin-bottom: 6px;
+.loading-sub { font-size: 13.5px; color: var(--text-muted); margin-top: 16px; }
+
+.loading-steps {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  margin-bottom: 4px;
 }
-.loading-sub { font-size: 13.5px; color: var(--text-muted); }
+.loading-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+  flex-shrink: 0;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.step-dot.active {
+  background: var(--navy);
+  box-shadow: 0 0 0 3px rgba(26, 58, 92, 0.2);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.step-dot.done {
+  background: var(--success);
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(26, 58, 92, 0.2); }
+  50% { box-shadow: 0 0 0 6px rgba(26, 58, 92, 0.08); }
+}
+.step-label {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+.loading-step:not(:has(.step-dot.active)):not(:has(.step-dot.done)) .step-label {
+  color: var(--text-muted);
+}
 
 /* ── Results ── */
 .results-section {
@@ -311,6 +346,36 @@ input.invalid, select.invalid { border-color: #ef4444; }
   font-size: 20px;
   font-weight: 700;
   color: var(--navy);
+}
+
+/* ── Intel banner ── */
+.intel-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(26, 58, 92, 0.05);
+  border: 1px solid rgba(26, 58, 92, 0.15);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.intel-label {
+  font-weight: 700;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-size: 11px;
+  margin-right: 4px;
+}
+.intel-pill {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .email-cards { display: flex; flex-direction: column; gap: 16px; }

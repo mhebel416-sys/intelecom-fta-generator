@@ -23,7 +23,7 @@
     <div class="container">
       <section class="form-section">
         <h1 class="section-title">Generate Your Email Sequence</h1>
-        <p class="section-subtitle">Fill in the prospect details and we'll write a personalized cold email sequence aimed at booking a First Time Appointment.</p>
+        <p class="section-subtitle">Enter the prospect's website and we'll research their business, then write a personalized cold email sequence aimed at booking a First Time Appointment.</p>
 
         <form id="emailForm" novalidate>
           <div class="form-grid">
@@ -57,34 +57,20 @@
 
             <div class="form-row">
               <div class="form-group required">
-                <label for="industry">Industry</label>
-                <select id="industry" name="industry" required>
-                  <option value="" disabled selected>Select industry…</option>
-                  <option value="Healthcare">Healthcare</option>
-                  <option value="Legal/Professional Services">Legal / Professional Services</option>
-                  <option value="Auto Dealerships">Auto Dealerships</option>
-                  <option value="Manufacturing/Industrial">Manufacturing / Industrial</option>
-                  <option value="Financial Services">Financial Services</option>
-                  <option value="Education">Education</option>
-                  <option value="Construction/Real Estate">Construction / Real Estate</option>
-                  <option value="General SMB">General SMB</option>
-                </select>
+                <label for="website">Company Website</label>
+                <input type="text" id="website" name="website" placeholder="acmecorp.com" required />
+                <p class="field-hint">We'll analyze their site to personalize every email.</p>
               </div>
               <div class="form-group">
-                <label for="companySize">Company Size</label>
+                <label for="companySize">Company Size <span class="optional-label">(optional override)</span></label>
                 <select id="companySize" name="companySize">
-                  <option value="">Unknown</option>
+                  <option value="">Auto-detect from website</option>
                   <option value="1–25">1–25 employees</option>
                   <option value="26–75">26–75 employees</option>
                   <option value="76–250">76–250 employees</option>
                   <option value="250+">250+ employees</option>
                 </select>
               </div>
-            </div>
-
-            <div class="form-group">
-              <label for="painPoints">Known Pain Points / Context <span class="optional-label">(optional)</span></label>
-              <textarea id="painPoints" name="painPoints" rows="3" placeholder="e.g. They had a ransomware scare last year, currently using an in-house IT person who is overwhelmed…"></textarea>
             </div>
 
             <!-- Sequence Settings -->
@@ -96,7 +82,7 @@
               <div class="form-group">
                 <label for="serviceAngle">Primary Service Angle</label>
                 <select id="serviceAngle" name="serviceAngle">
-                  <option value="Auto-select based on industry">Auto-select based on industry</option>
+                  <option value="Auto-select based on website">Auto-select based on website</option>
                   <option value="Managed IT Services">Managed IT Services</option>
                   <option value="Cybersecurity">Cybersecurity</option>
                   <option value="VoIP/Cloud Communications">VoIP / Cloud Communications</option>
@@ -130,8 +116,17 @@
       <!-- Loading State -->
       <section id="loadingState" class="loading-section hidden">
         <div class="spinner"></div>
-        <p class="loading-text">Writing your personalized email sequence…</p>
-        <p class="loading-sub">This usually takes 10–20 seconds.</p>
+        <div class="loading-steps">
+          <div class="loading-step" id="stepAnalyze">
+            <span class="step-dot active"></span>
+            <span class="step-label" id="stepAnalyzeLabel">Analyzing prospect website…</span>
+          </div>
+          <div class="loading-step" id="stepWrite">
+            <span class="step-dot"></span>
+            <span class="step-label">Writing personalized email sequence…</span>
+          </div>
+        </div>
+        <p class="loading-sub">This usually takes 20–40 seconds.</p>
       </section>
 
       <!-- Results -->
@@ -142,6 +137,7 @@
             Copy All
           </button>
         </div>
+        <div id="intelBanner" class="intel-banner hidden"></div>
         <div id="emailCards" class="email-cards"></div>
         <div class="results-footer">
           <button id="regenerateBtn" class="btn-ghost">↺ Regenerate</button>

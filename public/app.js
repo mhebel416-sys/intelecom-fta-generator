@@ -1,17 +1,5 @@
 "use strict";
 
-// ── Industry → service angle hint map ──────────────────────────────────────
-const INDUSTRY_SERVICE_MAP = {
-  "Healthcare": "Cybersecurity",
-  "Legal/Professional Services": "Cybersecurity",
-  "Auto Dealerships": "VoIP/Cloud Communications",
-  "Manufacturing/Industrial": "Managed IT Services",
-  "Financial Services": "Cybersecurity",
-  "Education": "Managed IT Services",
-  "Construction/Real Estate": "Access Control/Surveillance",
-  "General SMB": "Managed IT Services",
-};
-
 // ── DOM refs ───────────────────────────────────────────────────────────────
 const form = document.getElementById("emailForm");
 const generateBtn = document.getElementById("generateBtn");
@@ -24,35 +12,38 @@ const copyAllBtn = document.getElementById("copyAllBtn");
 const regenerateBtn = document.getElementById("regenerateBtn");
 const newSequenceBtn = document.getElementById("newSequenceBtn");
 const retryBtn = document.getElementById("retryBtn");
-const industrySelect = document.getElementById("industry");
 const serviceAngleSelect = document.getElementById("serviceAngle");
 const serviceAngleHint = document.getElementById("serviceAngleHint");
+const intelBanner = document.getElementById("intelBanner");
+const stepAnalyze = document.getElementById("stepAnalyze");
+const stepWrite = document.getElementById("stepWrite");
+const stepAnalyzeLabel = document.getElementById("stepAnalyzeLabel");
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// ── Service angle auto-hint ────────────────────────────────────────────────
-function updateServiceHint() {
-  const industry = industrySelect.value;
-  const angle = serviceAngleSelect.value;
-  if (angle === "Auto-select based on industry" && industry) {
-    const suggested = INDUSTRY_SERVICE_MAP[industry];
-    serviceAngleHint.textContent = suggested
-      ? `Will use: ${suggested}`
-      : "Auto-select active";
+// ── Service angle hint ─────────────────────────────────────────────────────
+serviceAngleSelect.addEventListener("change", () => {
+  if (serviceAngleSelect.value === "Auto-select based on website") {
+    serviceAngleHint.textContent = "Best angle will be picked after analyzing their site";
     serviceAngleHint.style.opacity = "1";
   } else {
     serviceAngleHint.textContent = "";
     serviceAngleHint.style.opacity = "0";
   }
-}
+});
 
-industrySelect.addEventListener("change", updateServiceHint);
-serviceAngleSelect.addEventListener("change", updateServiceHint);
+// ── URL normalization ──────────────────────────────────────────────────────
+function normalizeUrl(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return "https://" + trimmed;
+}
 
 // ── Validation ─────────────────────────────────────────────────────────────
 function validate() {
   let valid = true;
-  ["firstName", "company", "industry"].forEach((id) => {
+  ["firstName", "company", "website"].forEach((id) => {
     const el = document.getElementById(id);
     if (!el.value.trim()) {
       el.classList.add("invalid");
@@ -82,10 +73,55 @@ function setLoading(active) {
     : "Generate Email Sequence";
 }
 
+// ── Loading step animation ─────────────────────────────────────────────────
+let stepTimer = null;
+
+function startLoadingSteps() {
+  // Reset both steps
+  stepAnalyze.querySelector(".step-dot").classList.add("active");
+  stepAnalyze.querySelector(".step-dot").classList.remove("done");
+  stepWrite.querySelector(".step-dot").classList.remove("active", "done");
+  stepAnalyzeLabel.textContent = "Analyzing prospect website…";
+
+  // After ~15s, transition to writing step
+  stepTimer = setTimeout(() => {
+    stepAnalyze.querySelector(".step-dot").classList.remove("active");
+    stepAnalyze.querySelector(".step-dot").classList.add("done");
+    stepAnalyzeLabel.textContent = "Website analyzed ✓";
+    stepWrite.querySelector(".step-dot").classList.add("active");
+  }, 15000);
+}
+
+function stopLoadingSteps() {
+  if (stepTimer) {
+    clearTimeout(stepTimer);
+    stepTimer = null;
+  }
+}
+
+// ── Intel banner ───────────────────────────────────────────────────────────
+function renderIntelBanner(intel) {
+  if (!intel || !intel.industry) {
+    intelBanner.classList.add("hidden");
+    return;
+  }
+  const pills = [];
+  if (intel.industry) pills.push(intel.industry);
+  if (intel.estimatedSize && intel.estimatedSize !== "unknown")
+    pills.push(`~${intel.estimatedSize} employees`);
+  if (intel.suggestedServiceAngle) pills.push(intel.suggestedServiceAngle);
+  if (intel.locations?.length) pills.push(intel.locations[0]);
+
+  intelBanner.innerHTML = `
+    <span class="intel-label">Website intel</span>
+    ${pills.map((p) => `<span class="intel-pill">${escapeHtml(p)}</span>`).join("")}
+  `;
+  intelBanner.classList.remove("hidden");
+}
+
 // ── Email parser ───────────────────────────────────────────────────────────
 function parseEmails(raw) {
   const emails = [];
-  // Split on EMAIL N header lines
   const parts = raw.split(/^EMAIL\s+\d+\s*$/im).filter((s) => s.trim());
   parts.forEach((part, i) => {
     const lines = part.trim().split("\n");
@@ -103,7 +139,6 @@ function parseEmails(raw) {
       }
     }
 
-    // Fallback: if no Subject: line found, treat first line as subject
     if (!subject && lines.length) {
       subject = lines[0].trim();
       bodyLines = lines.slice(1);
@@ -121,15 +156,8 @@ function parseEmails(raw) {
 async function copyText(text, btn) {
   try {
     await navigator.clipboard.writeText(text);
-    const orig = btn.textContent;
-    btn.textContent = "Copied!";
-    btn.classList.add("copied");
-    setTimeout(() => {
-      btn.textContent = orig;
-      btn.classList.remove("copied");
-    }, 2000);
+    flashCopied(btn);
   } catch {
-    // Fallback for browsers without clipboard API
     const ta = document.createElement("textarea");
     ta.value = text;
     ta.style.position = "fixed";
@@ -138,14 +166,18 @@ async function copyText(text, btn) {
     ta.select();
     document.execCommand("copy");
     document.body.removeChild(ta);
-    const orig = btn.textContent;
-    btn.textContent = "Copied!";
-    btn.classList.add("copied");
-    setTimeout(() => {
-      btn.textContent = orig;
-      btn.classList.remove("copied");
-    }, 2000);
+    flashCopied(btn);
   }
+}
+
+function flashCopied(btn) {
+  const orig = btn.textContent;
+  btn.textContent = "Copied!";
+  btn.classList.add("copied");
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.classList.remove("copied");
+  }, 2000);
 }
 
 // ── Render emails ──────────────────────────────────────────────────────────
@@ -180,14 +212,10 @@ function renderEmails(emails, prospectName, company) {
     emailCards.appendChild(card);
   });
 
-  // Copy all
   copyAllBtn.onclick = () => copyText(allText, copyAllBtn);
 
-  // Results heading
   const name = [prospectName, company].filter(Boolean).join(" @ ");
-  resultsTitle.textContent = name
-    ? `Email Sequence — ${name}`
-    : "Email Sequence";
+  resultsTitle.textContent = name ? `Email Sequence — ${name}` : "Email Sequence";
 }
 
 function escapeHtml(str) {
@@ -205,6 +233,7 @@ let lastFormData = null;
 async function generate(data) {
   setLoading(true);
   showSection(loadingState);
+  startLoadingSteps();
 
   try {
     const res = await fetch("/generate", {
@@ -219,14 +248,18 @@ async function generate(data) {
       throw new Error(json.error || `Server error ${res.status}`);
     }
 
+    stopLoadingSteps();
+
     const emails = parseEmails(json.result || "");
     if (!emails.length) {
       throw new Error("No emails were returned. Please try again.");
     }
 
     renderEmails(emails, data.firstName, data.company);
+    renderIntelBanner(json.intel);
     showSection(resultsSection);
   } catch (err) {
+    stopLoadingSteps();
     document.getElementById("errorMessage").textContent =
       err.message || "Something went wrong. Please try again.";
     showSection(errorSection);
@@ -240,14 +273,15 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!validate()) return;
 
+  const rawWebsite = document.getElementById("website").value.trim();
+
   const data = {
     firstName: document.getElementById("firstName").value.trim(),
     lastName: document.getElementById("lastName").value.trim(),
     company: document.getElementById("company").value.trim(),
     title: document.getElementById("title").value.trim(),
-    industry: document.getElementById("industry").value,
+    website: normalizeUrl(rawWebsite),
     companySize: document.getElementById("companySize").value,
-    painPoints: document.getElementById("painPoints").value.trim(),
     serviceAngle: document.getElementById("serviceAngle").value,
     sequenceLength: document.getElementById("sequenceLength").value,
   };
@@ -265,6 +299,7 @@ newSequenceBtn.addEventListener("click", () => {
   showSection(null);
   form.reset();
   serviceAngleHint.textContent = "";
+  intelBanner.classList.add("hidden");
   lastFormData = null;
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
