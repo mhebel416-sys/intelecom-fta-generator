@@ -1,0 +1,15 @@
+{
+  "name": "intelecom-fta-generator",
+  "version": "1.0.0",
+  "description": "In-Telecom First Time Appointment email sequence generator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.55.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.2"
+  }
+}

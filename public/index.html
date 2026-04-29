@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>In-Telecom FTA Email Generator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-mark">IT</span>
+        <div class="logo-text">
+          <span class="logo-name">In-Telecom</span>
+          <span class="logo-tagline">FTA Email Generator</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <section class="form-section">
+        <h1 class="section-title">Generate Your Email Sequence</h1>
+        <p class="section-subtitle">Fill in the prospect details and we'll write a personalized cold email sequence aimed at booking a First Time Appointment.</p>
+
+        <form id="emailForm" novalidate>
+          <div class="form-grid">
+
+            <!-- Prospect Info -->
+            <div class="form-group-heading">
+              <h2>Prospect Info</h2>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group required">
+                <label for="firstName">First Name</label>
+                <input type="text" id="firstName" name="firstName" placeholder="Jane" required />
+              </div>
+              <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" name="lastName" placeholder="Smith" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group required">
+                <label for="company">Company Name</label>
+                <input type="text" id="company" name="company" placeholder="Acme Corp" required />
+              </div>
+              <div class="form-group">
+                <label for="title">Title / Role</label>
+                <input type="text" id="title" name="title" placeholder="Office Manager" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group required">
+                <label for="industry">Industry</label>
+                <select id="industry" name="industry" required>
+                  <option value="" disabled selected>Select industry…</option>
+                  <option value="Healthcare">Healthcare</option>
+                  <option value="Legal/Professional Services">Legal / Professional Services</option>
+                  <option value="Auto Dealerships">Auto Dealerships</option>
+                  <option value="Manufacturing/Industrial">Manufacturing / Industrial</option>
+                  <option value="Financial Services">Financial Services</option>
+                  <option value="Education">Education</option>
+                  <option value="Construction/Real Estate">Construction / Real Estate</option>
+                  <option value="General SMB">General SMB</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="companySize">Company Size</label>
+                <select id="companySize" name="companySize">
+                  <option value="">Unknown</option>
+                  <option value="1–25">1–25 employees</option>
+                  <option value="26–75">26–75 employees</option>
+                  <option value="76–250">76–250 employees</option>
+                  <option value="250+">250+ employees</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="painPoints">Known Pain Points / Context <span class="optional-label">(optional)</span></label>
+              <textarea id="painPoints" name="painPoints" rows="3" placeholder="e.g. They had a ransomware scare last year, currently using an in-house IT person who is overwhelmed…"></textarea>
+            </div>
+
+            <!-- Sequence Settings -->
+            <div class="form-group-heading">
+              <h2>Sequence Settings</h2>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="serviceAngle">Primary Service Angle</label>
+                <select id="serviceAngle" name="serviceAngle">
+                  <option value="Auto-select based on industry">Auto-select based on industry</option>
+                  <option value="Managed IT Services">Managed IT Services</option>
+                  <option value="Cybersecurity">Cybersecurity</option>
+                  <option value="VoIP/Cloud Communications">VoIP / Cloud Communications</option>
+                  <option value="Access Control/Surveillance">Access Control / Surveillance</option>
+                  <option value="Business Fiber Internet">Business Fiber Internet</option>
+                  <option value="POTS Line Replacement">POTS Line Replacement</option>
+                </select>
+                <p class="field-hint" id="serviceAngleHint"></p>
+              </div>
+              <div class="form-group">
+                <label for="sequenceLength">Sequence Length</label>
+                <select id="sequenceLength" name="sequenceLength">
+                  <option value="3">3 emails</option>
+                  <option value="5" selected>5 emails</option>
+                  <option value="7">7 emails</option>
+                </select>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="generateBtn" class="btn-primary">
+              <span class="btn-text">Generate Email Sequence</span>
+              <span class="btn-icon">→</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Loading State -->
+      <section id="loadingState" class="loading-section hidden">
+        <div class="spinner"></div>
+        <p class="loading-text">Writing your personalized email sequence…</p>
+        <p class="loading-sub">This usually takes 10–20 seconds.</p>
+      </section>
+
+      <!-- Results -->
+      <section id="resultsSection" class="results-section hidden">
+        <div class="results-header">
+          <h2 class="results-title" id="resultsTitle">Email Sequence</h2>
+          <button id="copyAllBtn" class="btn-secondary" title="Copy all emails to clipboard">
+            Copy All
+          </button>
+        </div>
+        <div id="emailCards" class="email-cards"></div>
+        <div class="results-footer">
+          <button id="regenerateBtn" class="btn-ghost">↺ Regenerate</button>
+          <button id="newSequenceBtn" class="btn-ghost">+ New Sequence</button>
+        </div>
+      </section>
+
+      <!-- Error State -->
+      <section id="errorSection" class="error-section hidden">
+        <div class="error-box">
+          <span class="error-icon">⚠</span>
+          <p id="errorMessage">Something went wrong. Please try again.</p>
+          <button id="retryBtn" class="btn-secondary">Try Again</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> In-Telecom · <a href="https://in-telecom.com" target="_blank" rel="noopener">in-telecom.com</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
