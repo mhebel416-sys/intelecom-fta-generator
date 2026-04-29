@@ -21,138 +21,254 @@
 
   <main class="main">
     <div class="container">
-      <section class="form-section">
-        <h1 class="section-title">Generate Your Email Sequence</h1>
-        <p class="section-subtitle">Enter the prospect's website and we'll research their business, then write a personalized cold email sequence aimed at booking a First Time Appointment.</p>
 
-        <form id="emailForm" novalidate>
-          <div class="form-grid">
+      <!-- Tab nav -->
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="single">Single Prospect</button>
+        <button class="tab-btn" data-tab="bulk">Bulk Upload</button>
+      </div>
 
-            <!-- Prospect Info -->
-            <div class="form-group-heading">
-              <h2>Prospect Info</h2>
+      <!-- ═══════════════ SINGLE PROSPECT TAB ═══════════════ -->
+      <div id="tabSingle" class="tab-panel">
+        <section class="form-section">
+          <h1 class="section-title">Generate Your Email Sequence</h1>
+          <p class="section-subtitle">Enter the prospect's website and we'll research their business, then write a personalized cold email sequence aimed at booking a First Time Appointment.</p>
+
+          <form id="emailForm" novalidate>
+            <div class="form-grid">
+
+              <div class="form-group-heading"><h2>Prospect Info</h2></div>
+
+              <div class="form-row">
+                <div class="form-group required">
+                  <label for="firstName">First Name</label>
+                  <input type="text" id="firstName" name="firstName" placeholder="Jane" required />
+                </div>
+                <div class="form-group">
+                  <label for="lastName">Last Name</label>
+                  <input type="text" id="lastName" name="lastName" placeholder="Smith" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group required">
+                  <label for="company">Company Name</label>
+                  <input type="text" id="company" name="company" placeholder="Acme Corp" required />
+                </div>
+                <div class="form-group">
+                  <label for="title">Title / Role</label>
+                  <input type="text" id="title" name="title" placeholder="Office Manager" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group required">
+                  <label for="website">Company Website</label>
+                  <input type="text" id="website" name="website" placeholder="acmecorp.com" required />
+                  <p class="field-hint">We'll analyze their site to personalize every email.</p>
+                </div>
+                <div class="form-group">
+                  <label for="companySize">Company Size <span class="optional-label">(optional override)</span></label>
+                  <select id="companySize" name="companySize">
+                    <option value="">Auto-detect from website</option>
+                    <option value="1–25">1–25 employees</option>
+                    <option value="26–75">26–75 employees</option>
+                    <option value="76–250">76–250 employees</option>
+                    <option value="250+">250+ employees</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group-heading"><h2>Sequence Settings</h2></div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="serviceAngle">Primary Service Angle</label>
+                  <select id="serviceAngle" name="serviceAngle">
+                    <option value="Auto-select based on website">Auto-select based on website</option>
+                    <option value="Managed IT Services">Managed IT Services</option>
+                    <option value="Cybersecurity">Cybersecurity</option>
+                    <option value="VoIP/Cloud Communications">VoIP / Cloud Communications</option>
+                    <option value="Access Control/Surveillance">Access Control / Surveillance</option>
+                    <option value="Business Fiber Internet">Business Fiber Internet</option>
+                    <option value="POTS Line Replacement">POTS Line Replacement</option>
+                  </select>
+                  <p class="field-hint" id="serviceAngleHint"></p>
+                </div>
+                <div class="form-group">
+                  <label for="sequenceLength">Sequence Length</label>
+                  <select id="sequenceLength" name="sequenceLength">
+                    <option value="3">3 emails</option>
+                    <option value="5" selected>5 emails</option>
+                    <option value="7">7 emails</option>
+                  </select>
+                </div>
+              </div>
+
             </div>
 
-            <div class="form-row">
-              <div class="form-group required">
-                <label for="firstName">First Name</label>
-                <input type="text" id="firstName" name="firstName" placeholder="Jane" required />
-              </div>
-              <div class="form-group">
-                <label for="lastName">Last Name</label>
-                <input type="text" id="lastName" name="lastName" placeholder="Smith" />
-              </div>
+            <div class="form-actions">
+              <button type="submit" id="generateBtn" class="btn-primary">
+                <span class="btn-text">Generate Email Sequence</span>
+                <span class="btn-icon">→</span>
+              </button>
             </div>
+          </form>
+        </section>
 
-            <div class="form-row">
-              <div class="form-group required">
-                <label for="company">Company Name</label>
-                <input type="text" id="company" name="company" placeholder="Acme Corp" required />
-              </div>
-              <div class="form-group">
-                <label for="title">Title / Role</label>
-                <input type="text" id="title" name="title" placeholder="Office Manager" />
-              </div>
+        <!-- Loading State -->
+        <section id="loadingState" class="loading-section hidden">
+          <div class="spinner"></div>
+          <div class="loading-steps">
+            <div class="loading-step" id="stepAnalyze">
+              <span class="step-dot active"></span>
+              <span class="step-label" id="stepAnalyzeLabel">Analyzing prospect website…</span>
             </div>
-
-            <div class="form-row">
-              <div class="form-group required">
-                <label for="website">Company Website</label>
-                <input type="text" id="website" name="website" placeholder="acmecorp.com" required />
-                <p class="field-hint">We'll analyze their site to personalize every email.</p>
-              </div>
-              <div class="form-group">
-                <label for="companySize">Company Size <span class="optional-label">(optional override)</span></label>
-                <select id="companySize" name="companySize">
-                  <option value="">Auto-detect from website</option>
-                  <option value="1–25">1–25 employees</option>
-                  <option value="26–75">26–75 employees</option>
-                  <option value="76–250">76–250 employees</option>
-                  <option value="250+">250+ employees</option>
-                </select>
-              </div>
+            <div class="loading-step" id="stepWrite">
+              <span class="step-dot"></span>
+              <span class="step-label">Writing personalized email sequence…</span>
             </div>
+          </div>
+          <p class="loading-sub">This usually takes 20–40 seconds.</p>
+        </section>
 
-            <!-- Sequence Settings -->
-            <div class="form-group-heading">
-              <h2>Sequence Settings</h2>
-            </div>
+        <!-- Results -->
+        <section id="resultsSection" class="results-section hidden">
+          <div class="results-header">
+            <h2 class="results-title" id="resultsTitle">Email Sequence</h2>
+            <button id="copyAllBtn" class="btn-secondary" title="Copy all emails to clipboard">Copy All</button>
+          </div>
+          <div id="intelBanner" class="intel-banner hidden"></div>
+          <div id="emailCards" class="email-cards"></div>
+          <div class="results-footer">
+            <button id="regenerateBtn" class="btn-ghost">↺ Regenerate</button>
+            <button id="newSequenceBtn" class="btn-ghost">+ New Sequence</button>
+          </div>
+        </section>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label for="serviceAngle">Primary Service Angle</label>
-                <select id="serviceAngle" name="serviceAngle">
-                  <option value="Auto-select based on website">Auto-select based on website</option>
-                  <option value="Managed IT Services">Managed IT Services</option>
-                  <option value="Cybersecurity">Cybersecurity</option>
-                  <option value="VoIP/Cloud Communications">VoIP / Cloud Communications</option>
-                  <option value="Access Control/Surveillance">Access Control / Surveillance</option>
-                  <option value="Business Fiber Internet">Business Fiber Internet</option>
-                  <option value="POTS Line Replacement">POTS Line Replacement</option>
-                </select>
-                <p class="field-hint" id="serviceAngleHint"></p>
-              </div>
-              <div class="form-group">
-                <label for="sequenceLength">Sequence Length</label>
-                <select id="sequenceLength" name="sequenceLength">
-                  <option value="3">3 emails</option>
-                  <option value="5" selected>5 emails</option>
-                  <option value="7">7 emails</option>
-                </select>
-              </div>
-            </div>
+        <!-- Error State -->
+        <section id="errorSection" class="error-section hidden">
+          <div class="error-box">
+            <span class="error-icon">⚠</span>
+            <p id="errorMessage">Something went wrong. Please try again.</p>
+            <button id="retryBtn" class="btn-secondary">Try Again</button>
+          </div>
+        </section>
+      </div><!-- /tabSingle -->
 
+      <!-- ═══════════════ BULK UPLOAD TAB ═══════════════ -->
+      <div id="tabBulk" class="tab-panel hidden">
+
+        <!-- Step 1: Upload -->
+        <section id="bulkUploadStep" class="form-section">
+          <h1 class="section-title">Bulk Upload Prospects</h1>
+          <p class="section-subtitle">Upload an Excel or CSV file with your prospect list. We'll analyze each company's website and generate a personalized email sequence for every row.</p>
+
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="file-input-hidden" />
+            <div class="dropzone-icon">📂</div>
+            <p class="dropzone-primary">Drop your file here or <button type="button" class="dropzone-browse" id="browseBtn">browse</button></p>
+            <p class="dropzone-hint">Accepts .xlsx, .xls, or .csv — max 500 rows</p>
           </div>
 
-          <div class="form-actions">
-            <button type="submit" id="generateBtn" class="btn-primary">
-              <span class="btn-text">Generate Email Sequence</span>
+          <div class="template-row">
+            <span class="template-label">Need a template?</span>
+            <button type="button" id="downloadTemplateBtn" class="btn-ghost btn-sm">Download Excel Template</button>
+          </div>
+
+          <div class="expected-columns">
+            <p class="expected-col-title">Expected columns</p>
+            <div class="col-pills">
+              <span class="col-pill required-col">First Name *</span>
+              <span class="col-pill required-col">Company Name *</span>
+              <span class="col-pill required-col">Website *</span>
+              <span class="col-pill">Last Name</span>
+              <span class="col-pill">Title</span>
+              <span class="col-pill">Company Size</span>
+              <span class="col-pill">Service Angle</span>
+              <span class="col-pill">Context</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Column Mapping -->
+        <section id="bulkMappingStep" class="form-section hidden">
+          <h2 class="section-title">Map Your Columns</h2>
+          <p class="section-subtitle">Match your file's column headers to the expected fields. Required fields must be mapped.</p>
+          <div id="mappingRows" class="mapping-table"></div>
+          <div class="form-actions" style="margin-top:24px">
+            <button type="button" id="mappingBackBtn" class="btn-ghost">← Back</button>
+            <button type="button" id="mappingConfirmBtn" class="btn-primary">
+              <span>Confirm Mapping</span>
               <span class="btn-icon">→</span>
             </button>
           </div>
-        </form>
-      </section>
+        </section>
 
-      <!-- Loading State -->
-      <section id="loadingState" class="loading-section hidden">
-        <div class="spinner"></div>
-        <div class="loading-steps">
-          <div class="loading-step" id="stepAnalyze">
-            <span class="step-dot active"></span>
-            <span class="step-label" id="stepAnalyzeLabel">Analyzing prospect website…</span>
+        <!-- Step 3: Preview -->
+        <section id="bulkPreviewStep" class="form-section hidden">
+          <div class="preview-header">
+            <div>
+              <h2 class="section-title" style="margin-bottom:4px">Review Prospects</h2>
+              <p class="section-subtitle" style="margin-bottom:0" id="previewSubtitle">0 prospects ready</p>
+            </div>
+            <div class="preview-actions">
+              <button type="button" id="previewBackBtn" class="btn-ghost">← Back</button>
+              <div class="seq-length-wrap">
+                <label for="bulkSeqLength" class="seq-length-label">Emails per prospect</label>
+                <select id="bulkSeqLength">
+                  <option value="3">3</option>
+                  <option value="5" selected>5</option>
+                  <option value="7">7</option>
+                </select>
+              </div>
+              <button type="button" id="generateAllBtn" class="btn-primary">
+                <span class="btn-text">Generate All</span>
+                <span class="btn-icon">→</span>
+              </button>
+            </div>
           </div>
-          <div class="loading-step" id="stepWrite">
-            <span class="step-dot"></span>
-            <span class="step-label">Writing personalized email sequence…</span>
+          <div class="preview-table-wrap">
+            <table id="previewTable" class="preview-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="selectAllCheck" checked /></th>
+                  <th>Name</th>
+                  <th>Company</th>
+                  <th>Website</th>
+                  <th>Service Angle</th>
+                </tr>
+              </thead>
+              <tbody id="previewTableBody"></tbody>
+            </table>
           </div>
-        </div>
-        <p class="loading-sub">This usually takes 20–40 seconds.</p>
-      </section>
+        </section>
 
-      <!-- Results -->
-      <section id="resultsSection" class="results-section hidden">
-        <div class="results-header">
-          <h2 class="results-title" id="resultsTitle">Email Sequence</h2>
-          <button id="copyAllBtn" class="btn-secondary" title="Copy all emails to clipboard">
-            Copy All
-          </button>
-        </div>
-        <div id="intelBanner" class="intel-banner hidden"></div>
-        <div id="emailCards" class="email-cards"></div>
-        <div class="results-footer">
-          <button id="regenerateBtn" class="btn-ghost">↺ Regenerate</button>
-          <button id="newSequenceBtn" class="btn-ghost">+ New Sequence</button>
-        </div>
-      </section>
+        <!-- Bulk Progress + Results -->
+        <section id="bulkProgressSection" class="hidden">
+          <div class="bulk-progress-card">
+            <div class="bulk-progress-top">
+              <span id="bulkProgressText" class="bulk-progress-label">Starting…</span>
+              <span id="bulkProgressCount" class="bulk-progress-count">0 / 0</span>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+            </div>
+          </div>
 
-      <!-- Error State -->
-      <section id="errorSection" class="error-section hidden">
-        <div class="error-box">
-          <span class="error-icon">⚠</span>
-          <p id="errorMessage">Something went wrong. Please try again.</p>
-          <button id="retryBtn" class="btn-secondary">Try Again</button>
-        </div>
-      </section>
+          <div id="bulkAccordion" class="bulk-accordion"></div>
+
+          <div id="bulkExportRow" class="bulk-export-row hidden">
+            <button type="button" id="exportBtn" class="btn-primary">
+              <span>Export All to Excel</span>
+              <span class="btn-icon">↓</span>
+            </button>
+            <button type="button" id="bulkNewBtn" class="btn-ghost">Upload New List</button>
+          </div>
+        </section>
+
+      </div><!-- /tabBulk -->
+
     </div>
   </main>
 
@@ -160,6 +276,7 @@
     <p>© <span id="year"></span> In-Telecom · <a href="https://in-telecom.com" target="_blank" rel="noopener">in-telecom.com</a></p>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
